@@ -25,6 +25,7 @@ export function header(data, theme, { w, compact }) {
   const step = rowW / 30;
   const days = data.days.slice(-365);
   const max = Math.max(...days.map((d) => d.count));
+  const oldMax = Math.max(1, ...days.slice(0, -30).map((d) => d.count));
   const rnd = random(777);
   const old = days.length - 30;
   const parts = [];
@@ -32,14 +33,15 @@ export function header(data, theme, { w, compact }) {
     const a = rnd(), b = rnd(), e = rnd(), f = rnd(), g = rnd();
     const recent = i >= old;
     const size = Math.sqrt(d.count / max);
+    const force = Math.sqrt(Math.min(1, d.count / oldMax)); // in der Wolke zählt der Vergleich mit den Tagen dort
     const t = i / (old - 1);
     const chaos = recent ? 0 : 1 - smooth(0.35, 1.02, t);
     const x = recent ? w - rowW + (i - old + 0.5) * step : lerp(-10, w - rowW - step * 0.4, Math.pow(t, 0.92)) + (a - 0.5) * 46 * chaos;
     // Wolke: steigt vom Kopf nach rechts oben und sinkt dann auf die Grundlinie
     const cloudY = lerp(burstH * 0.6, burstH * 0.42, smooth(0, 0.5, t));
     const y = recent ? base : lerp(base, cloudY + (b - 0.5) * burstH * lerp(0.7, 0.62, t), chaos);
-    const len = recent ? Math.max(3, size * (burstH - 34)) : lerp(Math.max(3, size * (burstH - 34)), (12 + size * 130 + e * e * 60) * k * (d.count ? 1 : 0.5), chaos);
-    const wide = recent ? step * 0.62 : lerp(1.7, (2.5 + f * 8 + size * 8) * k * (d.count ? 1 : 0.6), chaos);
+    const len = recent ? Math.max(3, size * (burstH - 34)) : lerp(Math.max(3, size * (burstH - 34)), (12 + force * 105 + e * e * 50) * k * (d.count ? 1 : 0.5), chaos);
+    const wide = recent ? step * 0.62 : lerp(1.7, (2.5 + f * 7 + force * 6) * k * (d.count ? 1 : 0.6), chaos);
     const radial = Math.atan2(y - origin.y, x - origin.x) + Math.PI / 2 + (e - 0.5) * 0.7;
     const angle = lerp(0, radial > Math.PI ? radial - 2 * Math.PI : radial, chaos);
     const color = d.count === 0 ? c.idle : c.burst[Math.floor(g * c.burst.length)];
@@ -50,14 +52,14 @@ export function header(data, theme, { w, compact }) {
     const at = `transform="translate(${r(x)} ${r(y)}) rotate(${r((angle * 180) / Math.PI)})"`;
     const from = `--x:${r((origin.x - x) * 0.9)}px;--y:${r((origin.y - y) * 0.9)}px;animation-delay:${r(t * 0.45)}s`;
     const loose = chaos > 0.25;
-    const loud = loose && size > 0.42;
+    const loud = loose && force > 0.62;
     let mark = `<path d="${shape}" fill="${color}"/>`;
     // Weiße Skizzenlinien, leicht versetzt, wie im Bild
     if (loose && a > 0.62) mark = `<path d="${shape}" fill="none" stroke="${c.outline}" stroke-width="1.3" transform="translate(${r(3 - f * 6)} ${r(2 - e * 4)})"/>` + (b > 0.4 ? mark : "");
     // Die stärksten Tage sind weiße Strahlen mit farbiger Kante
     if (loud) mark = `<path d="${shape}" fill="${color}" transform="translate(5 3)"/><path d="${shape}" fill="${c.outline}"/>`;
     if (loose && b > 0.86) mark += scribble(Math.floor(f * 5), c.outline);
-    parts.push({ z: loose ? size : 2, s: `<g ${at}><g class="s" style="${from}">${mark}</g></g>` });
+    parts.push({ z: loose ? force : 2, s: `<g ${at}><g class="s" style="${from}">${mark}</g></g>` });
   });
   parts.sort((p, q) => p.z - q.z);
   const month = data.days.slice(-30).reduce((s, d) => s + d.count, 0);
