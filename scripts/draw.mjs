@@ -2,8 +2,8 @@ import { fonts, text, width, wrap, icon, svg, r, random } from "./svg.mjs";
 
 // Farben aus dem Profilbild
 export const themes = {
-  dark: { ink: "#fbf7ff", quiet: "#a79bb3", idle: "#3b3446", outline: "#fbf7ff", burst: ["#4a2bff", "#6a3dff", "#a02cc4", "#ff2a9b", "#2f6bff", "#ff3b5c"] },
-  light: { ink: "#17061f", quiet: "#665870", idle: "#d5cddb", outline: "#17061f", burst: ["#3a16ff", "#5b2bff", "#961aab", "#e5148a", "#1f5bff", "#ef2347"] },
+  dark: { ink: "#fbf7ff", quiet: "#a79bb3", idle: "#3b3446", outline: "#fbf7ff", link: "#a493ff", burst: ["#4a2bff", "#6a3dff", "#a02cc4", "#ff2a9b", "#2f6bff", "#ff3b5c"] },
+  light: { ink: "#17061f", quiet: "#665870", idle: "#d5cddb", outline: "#17061f", link: "#3a16ff", burst: ["#3a16ff", "#5b2bff", "#961aab", "#e5148a", "#1f5bff", "#ef2347"] },
 };
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -89,7 +89,7 @@ const when = (iso, today) => {
 
 export function facts(p, data) {
   const repo = data.repos[p.repo];
-  if (!repo) return p.site ? p.site.replace("https://", "") : "";
+  if (!repo) return p.stack ?? "";
   const parts = repo.language ? [repo.language] : [];
   if (repo.release) parts.push(`${repo.release.tag.replace(/^v?/, "v")} released ${when(repo.release.date, data.today)}`);
   else parts.push(`last change ${when(repo.lastCommit, data.today)}`);
@@ -120,10 +120,17 @@ export function card(p, data, theme, { w, lead }) {
   return svg(w, h, `${p.name}: ${p.text} ${facts(p, data)}. ${note}`, body);
 }
 
+// Eigener Link auf die Website, sitzt in der Zeile mit den Fakten rechts an der Karte
+export function siteLink(p, theme, { w, compact }) {
+  const c = themes[theme], label = p.site.replace("https://", "");
+  const y = compact ? 14 : 24;
+  return svg(w, compact ? 42 : 34, label, text(fonts.text, label, 0, y, 13.5, c.link) + `<rect x="0" y="${y + 3}" width="${r(width(fonts.text, label, 13.5))}" height="1" fill="${c.link}"/>`);
+}
+
 // Zuletzt: neueste Versionen und Sprachen der gezeigten Projekte
 export function recent(config, data, theme, { w, compact }) {
   const c = themes[theme];
-  const colW = compact ? w : 380, x2 = compact ? 0 : 419, colR = compact ? w : w - x2, head = 25;
+  const colW = compact ? w : 380, x2 = compact ? 0 : 423, colR = compact ? w : w - x2, head = 25;
   const releases = config.projects.filter((p) => repoOf(p, data)?.release)
     .sort((a, b) => repoOf(b, data).release.date.localeCompare(repoOf(a, data).release.date)).slice(0, 3);
   let body = text(fonts.display, "Latest releases", 0, 30, head, c.ink);
