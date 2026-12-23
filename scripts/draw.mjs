@@ -24,7 +24,7 @@ export function header(data, theme, { w, compact }) {
   const rowW = compact ? w * 0.5 : 300;
   const step = rowW / 30;
   const days = data.days.slice(-365);
-  const max = Math.max(...days.map((d) => d.count));
+  const max = Math.max(1, ...days.map((d) => d.count));
   const oldMax = Math.max(1, ...days.slice(0, -30).map((d) => d.count));
   const rnd = random(777);
   const old = days.length - 30;
@@ -36,14 +36,16 @@ export function header(data, theme, { w, compact }) {
     const force = Math.sqrt(Math.min(1, d.count / oldMax)); // in der Wolke zählt der Vergleich mit den Tagen dort
     const t = i / (old - 1);
     const chaos = recent ? 0 : 1 - smooth(0.35, 1.02, t);
+    const loose = chaos > 0.25;
     const x = recent ? w - rowW + (i - old + 0.5) * step : lerp(-10, w - rowW - step * 0.4, Math.pow(t, 0.92)) + (a - 0.5) * 46 * chaos;
     // Wolke: steigt vom Kopf nach rechts oben und sinkt dann auf die Grundlinie
     const cloudY = lerp(burstH * 0.6, burstH * 0.42, smooth(0, 0.5, t));
-    const y = recent ? base : lerp(base, cloudY + (b - 0.5) * burstH * lerp(0.7, 0.62, t), chaos);
+    let y = recent ? base : lerp(base, cloudY + (b - 0.5) * burstH * lerp(0.7, 0.62, t), chaos);
     const len = recent ? Math.max(3, size * (burstH - 34)) : lerp(Math.max(3, size * (burstH - 34)), (12 + force * 105 + e * e * 50) * k * (d.count ? 1 : 0.5), chaos);
     const wide = recent ? step * 0.62 : lerp(1.7, (2.5 + f * 7 + force * 6) * k * (d.count ? 1 : 0.6), chaos);
     const radial = Math.atan2(y - origin.y, x - origin.x) + Math.PI / 2 + (e - 0.5) * 0.7;
     const angle = lerp(0, radial > Math.PI ? radial - 2 * Math.PI : radial, chaos);
+    if (loose) y += Math.max(0, 4 - (y - len * 0.7 * Math.cos(angle))); // oben nichts abschneiden
     const color = d.count === 0 ? c.idle : c.burst[Math.floor(g * c.burst.length)];
     const lift = lerp(0, 0.3, chaos);
     // Splitter: hinten spitz, vorn breit; wird mit der Zeit zum Balken
@@ -51,7 +53,6 @@ export function header(data, theme, { w, compact }) {
     const shape = `M${r(-tip)} ${r(y0)}L${r(-wide / 2)} ${r(mid)}L${r(lerp(-wide / 2, 0, chaos))} ${r(y1)}L${r(lerp(wide / 2, 0.2, chaos))} ${r(y1)}L${r(wide / 2)} ${r(mid)}L${r(tip)} ${r(y0)}Z`;
     const at = `transform="translate(${r(x)} ${r(y)}) rotate(${r((angle * 180) / Math.PI)})"`;
     const from = `--x:${r((origin.x - x) * 0.9)}px;--y:${r((origin.y - y) * 0.9)}px;animation-delay:${r(t * 0.45)}s`;
-    const loose = chaos > 0.25;
     const loud = loose && force > 0.62;
     let mark = `<path d="${shape}" fill="${color}"/>`;
     // Weiße Skizzenlinien, leicht versetzt, wie im Bild
@@ -89,7 +90,7 @@ const when = (iso, today) => {
 export function facts(p, data) {
   const repo = data.repos[p.repo];
   if (!repo) return p.site ? p.site.replace("https://", "") : "";
-  const parts = [repo.language];
+  const parts = repo.language ? [repo.language] : [];
   if (repo.release) parts.push(`${repo.release.tag.replace(/^v?/, "v")} released ${when(repo.release.date, data.today)}`);
   else parts.push(`last change ${when(repo.lastCommit, data.today)}`);
   return parts.join(", ");
@@ -104,7 +105,7 @@ export function card(p, data, theme, { w, lead }) {
   const ic = lead ? 64 : 44, name = lead ? 40 : 25, size = lead ? 18 : 15.5, x = ic + (lead ? 20 : 14);
   const barsW = lead ? 330 : 0, h = lead ? 180 : 146, top = lead ? 14 : 8;
   const lines = wrap(fonts.text, p.text, size, w - barsW - (lead ? 50 : 6));
-  const note = lead ? `${n(sumUp(commits))} commits in the last 30 days` : "";
+  const note = sumUp(commits) ? `${n(sumUp(commits))} commits in the last 30 days` : "";
   const max = Math.max(1, ...commits), by = 126, step = barsW / 30, rnd = random(31);
   const bars = commits.map((v, i) => {
     const bh = v ? Math.max(4, Math.sqrt(v / max) * 108) : 2;

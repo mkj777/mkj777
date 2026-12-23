@@ -1,0 +1,49 @@
+name: Profil aktualisieren
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: profil
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/build.mjs
+      # Der Branch "output" hat immer nur einen Commit. So wächst das Repo nicht mit jedem Lauf.
+      - name: Bilder veröffentlichen
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cd dist
+          git init -q -b output
+          git add -A
+          git commit -qm "Bilder vom $(date -u +%F)"
+          git push -qf "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY" output
+      # Das README ändert sich nur, wenn ein anderes Projekt nach oben rückt.
+      - name: README nachziehen
+        run: |
+          git diff --quiet README.md || { git commit -qm "chore: aktivstes Projekt nach oben" README.md && git push -q; }
+      # GitHub schaltet Zeitpläne nach 60 Tagen ohne Commit ab. Das hier setzt die Frist zurück.
+      - name: Zeitplan aktiv halten
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/enable"

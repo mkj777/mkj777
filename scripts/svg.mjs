@@ -22,7 +22,14 @@ export function text(font, s, x, y, size, fill, anchor = "start") {
   return `<path fill="${fill}" d="${font.getPath(s, x0, y, size).toPathData(1)}"/>`;
 }
 
+// Bricht um und gleicht die Zeilen an, damit kein einzelnes Wort übrig bleibt.
 export function wrap(font, s, size, max) {
+  const count = breakLines(font, s, size, max).length;
+  while (max > size * 6 && breakLines(font, s, size, max - 4).length === count) max -= 4;
+  return breakLines(font, s, size, max);
+}
+
+function breakLines(font, s, size, max) {
   const lines = [""];
   for (const word of s.split(" ")) {
     const next = lines.at(-1) ? `${lines.at(-1)} ${word}` : word;

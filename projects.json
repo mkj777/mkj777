@@ -1,5 +1,6 @@
 {
   "user": "mkj777",
+  "site": "https://maximiliankielholz.de",
   "projects": [
     { "name": "shellrunner", "repo": "shellrunner", "icon": "shellrunner.svg",
       "text": "One window for many coding agents at once. Windows, macOS and iOS." },
