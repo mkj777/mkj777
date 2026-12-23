@@ -42,7 +42,10 @@ for (const [label, data] of [["normal", sample()], ["ohne jede Aktivität", samp
     const used = [...readme.matchAll(/\/output\/([^"]+)"/g)].map((m) => m[1]);
     assert.ok(used.length > 10);
     for (const name of used) assert.ok(files[name], `${name} steht im README, wird aber nicht erzeugt`);
-    for (const p of config.projects) assert.ok(readme.includes(p.repo ? `github.com/${config.user}/${p.repo}"` : `"${p.site}"`), p.name);
+    for (const p of config.projects) {
+      if (p.repo) assert.ok(readme.includes(`"https://github.com/${config.user}/${p.repo}"`), `${p.name}: Repo`);
+      if (p.site) assert.ok(readme.includes(`"${p.site}"`), `${p.name}: Website`);
+    }
   });
 }
 

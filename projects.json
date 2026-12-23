@@ -8,7 +8,7 @@
       "text": "A quiet mail client for all your accounts, with a local MCP server." },
     { "name": "codec", "repo": "codec", "icon": "codec.png", "site": "https://codeclibrary.dev",
       "text": "A game library for Windows. Steam, Epic, Riot and more in one place." },
-    { "name": "hubris.gg", "icon": "hubris.png", "site": "https://hubris.gg",
+    { "name": "hubris.gg", "icon": "hubris.png", "site": "https://hubris.gg", "stack": "TypeScript, React, Express, PostgreSQL",
       "text": "A League of Legends tracker that shows little, but the right things." },
     { "name": "Path of Tools", "repo": "poe-tools-web", "icon": "pathoftools.svg", "site": "https://pathoftools.app",
       "text": "The Path of Exile tools people actually use, plus a few of my own." }

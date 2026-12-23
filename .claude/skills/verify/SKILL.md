@@ -14,7 +14,7 @@ node scripts/preview.mjs <zielordner>      # dunkel.png, hell.png, handy.png
 scripts/check.sh
 ```
 
-`preview.mjs` öffnet das öffentliche Profil ohne Anmeldung, setzt das README aus dem Ordner ein und liefert die Bilder aus `dist/`. Fehlt ein Bild, bricht es ab. Auf den Bildern sind nur öffentliche Daten, sie dürfen in den PR.
+`preview.mjs` öffnet das öffentliche Profil ohne Anmeldung, ersetzt dort das README durch das aus dem Ordner und liefert die Bilder aus `dist/`. Fehlt ein Bild, bricht es ab. Auf den Bildern sind nur öffentliche Daten, sie dürfen in den PR.
 
 Darauf achten: Wolke und Balken im Kopf, kein abgeschnittener Text, zwei Karten nebeneinander am Desktop und eine am Handy, die dunkle Fassung im dunklen Profil.
 

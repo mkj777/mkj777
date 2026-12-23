@@ -14,6 +14,7 @@ mkdirSync(target, { recursive: true });
 const html = execFileSync("gh", ["api", "markdown", "-f", "mode=gfm", "-F", `text=@${join(root, "README.md")}`], { encoding: "utf8" });
 const code = `async page => {
   const views = [["dunkel", "dark", 1280, 1400], ["hell", "light", 1280, 1400], ["handy", "dark", 390, 2200]];
+  const ready = [];
   await Promise.all(views.map(async ([name, colorScheme, width, height]) => {
     const p = await page.context().newPage();
     await p.route("https://raw.githubusercontent.com/${user}/${user}/output/*", r =>
@@ -21,27 +22,29 @@ const code = `async page => {
     await p.setViewportSize({ width, height });
     await p.emulateMedia({ colorScheme });
     await p.goto("https://github.com/${user}", { waitUntil: "load" });
+    await p.waitForSelector(".profile-readme article");
     const broken = await p.evaluate(async html => {
-      document.querySelector(".profile-readme")?.remove();
-      const box = document.createElement("div");
-      box.className = "Box mt-4 profile-readme";
-      box.innerHTML = '<div class="Box-body p-4"><div class="text-mono text-small mb-3">${user}/README.md</div><article class="markdown-body entry-content container-lg f5">' + html + "</article></div>";
-      const pinned = document.querySelector(".js-pinned-items-reorder-container");
-      pinned.parentElement.insertBefore(box, pinned);
+      const box = document.querySelector(".profile-readme article");
+      box.innerHTML = html;
       const images = [...box.querySelectorAll("img")];
       await Promise.all(images.map(i => i.decode().catch(() => {})));
       return images.filter(i => !i.naturalWidth).map(i => i.currentSrc);
     }, ${JSON.stringify(html)});
     if (broken.length) throw new Error("Bilder fehlen: " + broken.join(", "));
-    await p.waitForTimeout(1800); // die Splitter fliegen noch
+    ready.push([p, name]);
+  }));
+  // Im Hintergrund stehen Animationen still. Deshalb jede Seite einzeln nach vorn holen und die Splitter landen lassen.
+  for (const [p, name] of ready) {
+    await p.bringToFront();
+    await p.waitForTimeout(1800);
     await p.screenshot({ path: ${JSON.stringify(target + "/")} + name + ".png" });
     await p.close();
-  }));
+  }
 }`;
 const file = join(target, "preview.js");
 writeFileSync(file, code);
 // Unter Windows ist playwright-cli ein Skript und braucht eine Shell.
-const cli = (...args) => execFileSync(`playwright-cli -s=profil ${args.map((a) => `"${a}"`).join(" ")}`, { shell: true, encoding: "utf8", cwd: target });
+const cli = (...args) => execFileSync(`playwright-cli -s=profil-${process.pid} ${args.map((a) => `"${a}"`).join(" ")}`, { shell: true, encoding: "utf8", cwd: target });
 cli("open", "about:blank");
 try {
   const out = cli("run-code", `--filename=${file}`);
