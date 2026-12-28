@@ -18,7 +18,8 @@ const code = `async page => {
   await Promise.all(views.map(async ([name, colorScheme, width, height]) => {
     const p = await page.context().newPage();
     await p.route("https://raw.githubusercontent.com/${user}/${user}/output/*", r =>
-      r.fulfill({ path: ${JSON.stringify(join(root, "dist") + "/")} + r.request().url().split("/").pop(), contentType: "image/svg+xml" }));
+      r.fulfill({ path: ${JSON.stringify(join(root, "dist") + "/")} + r.request().url().split("/").pop(), contentType: "image/svg+xml" })
+        .catch(() => r.abort())); // das alte README lädt noch Bilder von Projekten, die es hier nicht mehr gibt
     await p.setViewportSize({ width, height });
     await p.emulateMedia({ colorScheme });
     await p.goto("https://github.com/${user}", { waitUntil: "load" });

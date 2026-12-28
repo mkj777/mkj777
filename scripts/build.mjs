@@ -7,11 +7,11 @@ const root = new URL("../", import.meta.url);
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const attr = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
-// Mit Repo und Website besteht eine Karte aus zwei Bildern nebeneinander, weil ein Bild nur einen Link haben kann.
+// Mit Website besteht eine Karte aus zwei Bildern nebeneinander, weil ein Bild nur einen Link haben kann:
+// Die Karte führt zum Repo (bei privaten Projekten zur Website), das kleine Bild immer zur Website.
 // Am Handy rutscht der Link zur Website unter die Karte.
-const hasBoth = (p) => Boolean(p.repo && p.site);
 // 419 enthält rechts den Abstand zur zweiten Spalte. Leerzeichen dafür würden am Handy die Karten verschieben.
-const SITE = 140, cardWidth = (p) => (hasBoth(p) ? 419 - SITE : 419);
+const SITE = 80, cardWidth = (p) => (p.site ? 419 - SITE : 419);
 
 // Gibt alle Bilder und das README zurück, ohne etwas zu schreiben.
 export function build(config, data) {
@@ -30,9 +30,9 @@ export function build(config, data) {
     for (const p of config.projects) {
       files[`${slug(p.name)}-${theme}.svg`] = card(p, data, theme, { w: cardWidth(p) });
       files[`${slug(p.name)}-small-${theme}.svg`] = card(p, data, theme, { w: 324 });
-      if (hasBoth(p)) {
-        files[`${slug(p.name)}-site-${theme}.svg`] = siteLink(p, theme, { w: SITE });
-        files[`${slug(p.name)}-site-small-${theme}.svg`] = siteLink(p, theme, { w: SITE, compact: true });
+      if (p.site) {
+        files[`${slug(p.name)}-site-${theme}.svg`] = siteLink(theme, { w: SITE });
+        files[`${slug(p.name)}-site-small-${theme}.svg`] = siteLink(theme, { w: SITE, compact: true });
       }
     }
   }
@@ -45,14 +45,14 @@ export function build(config, data) {
   // Ohne Link um das Bild setzt GitHub selbst einen und die dunkle Fassung geht verloren.
   const linked = (href, img) => `<a href="${href}">${img}</a>`;
   const project = (p, img) => linked(p.repo ? `https://github.com/${config.user}/${p.repo}` : p.site, img) +
-    (hasBoth(p) ? linked(p.site, picture(`${slug(p.name)}-site`, SITE, p.site.replace("https://", ""), `${slug(p.name)}-site-small`)) : "");
+    (p.site ? linked(p.site, picture(`${slug(p.name)}-site`, SITE, `${p.name} website`, `${slug(p.name)}-site-small`)) : "");
 
   const readme = `<!-- Erzeugt von scripts/build.mjs. Projekte und Texte stehen in projects.json. -->
 ${linked(config.site, picture("header", 846, "I build software that makes complex work simpler.", "header-small"))}
 
 ${project(lead, picture("lead", 846, `${lead.name}: ${lead.text}`, `${slug(lead.name)}-small`))}
 
-${rest.map((p) => project(p, picture(slug(p.name), cardWidth(p), `${p.name}: ${p.text}`, hasBoth(p) ? undefined : `${slug(p.name)}-small`))).join(" ")}
+${rest.map((p) => project(p, picture(slug(p.name), cardWidth(p), `${p.name}: ${p.text}`, `${slug(p.name)}-small`))).join(" ")}
 
 ${linked(`https://github.com/${config.user}?tab=repositories`, picture("recent", 846, "Latest releases and languages", "recent-small"))}
 `;

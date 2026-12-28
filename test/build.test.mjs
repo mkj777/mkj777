@@ -50,8 +50,8 @@ for (const [label, data] of [["normal", sample()], ["ohne jede Aktivität", samp
 }
 
 test("das aktivste Projekt steht groß oben", () => {
-  const { readme } = build(config, sample(undefined, (i, repo) => (repo === "codec" ? 9 : 1)));
-  assert.match(readme, /mkj777\/codec"><picture>[^\n]*lead-light/);
+  const { readme } = build(config, sample(undefined, (i, repo) => (repo === "sundown" ? 9 : 1)));
+  assert.match(readme, /mkj777\/sundown"><picture>[^\n]*lead-light/);
 });
 
 test("Sonderzeichen in Texten machen nichts kaputt", () => {
