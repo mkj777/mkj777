@@ -121,8 +121,8 @@ export function card(p, data, theme, { w, lead }) {
 }
 
 // Eigener Link auf die Website, sitzt in der Zeile mit den Fakten rechts an der Karte
-export function siteLink(p, theme, { w, compact }) {
-  const c = themes[theme], label = p.site.replace("https://", "");
+export function siteLink(theme, { w, compact }) {
+  const c = themes[theme], label = "Website";
   const y = compact ? 14 : 24;
   return svg(w, compact ? 42 : 34, label, text(fonts.text, label, 0, y, 13.5, c.link) + `<rect x="0" y="${y + 3}" width="${r(width(fonts.text, label, 13.5))}" height="1" fill="${c.link}"/>`);
 }
