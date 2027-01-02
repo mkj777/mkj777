@@ -16,7 +16,7 @@ export function header(data, theme, { w, compact }) {
   const c = themes[theme];
   const burstH = compact ? 190 : 250;
   const lineSize = compact ? 35 : 44;
-  const claim = compact ? ["I build software", "that makes complex", "work simpler."] : ["I build software that", "makes complex work simpler."];
+  const claim = compact ? ["I enjoy fast and", "efficient software,", "you will too."] : ["I enjoy fast and efficient", "software, you will too."];
   const h = burstH + 34 + claim.length * lineSize * 1.08 + 14;
   const base = burstH;
   const origin = { x: compact ? -60 : -110, y: burstH * 1.12 };

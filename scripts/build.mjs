@@ -48,7 +48,7 @@ export function build(config, data) {
     (p.site ? linked(p.site, picture(`${slug(p.name)}-site`, SITE, `${p.name} website`, `${slug(p.name)}-site-small`)) : "");
 
   const readme = `<!-- Erzeugt von scripts/build.mjs. Projekte und Texte stehen in projects.json. -->
-${linked(config.site, picture("header", 846, "I build software that makes complex work simpler.", "header-small"))}
+${linked(config.site, picture("header", 846, "I enjoy fast and efficient software, you will too.", "header-small"))}
 
 ${project(lead, picture("lead", 846, `${lead.name}: ${lead.text}`, `${slug(lead.name)}-small`))}
 
